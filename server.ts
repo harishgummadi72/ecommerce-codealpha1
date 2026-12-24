@@ -491,7 +491,9 @@ app.post('/api/orders', writeRateLimiter, requireAuth, async (req: AuthRequest, 
       requestedItems: itemsCheck.value,
     });
 
-    const emailOutcome = await dispatchOrderConfirmationEmail(order);
+    const emailOutcome = await dispatchOrderConfirmationEmail(order, {
+      baseUrl: process.env['APP_URL'],
+    });
     if (emailOutcome.status === 'sent') {
       await updateOrderEmailStatus(order.id, 'sent');
       order.emailStatus = 'sent';
@@ -567,7 +569,9 @@ app.post(
         return;
       }
 
-      const outcome = await dispatchOrderConfirmationEmail(order);
+      const outcome = await dispatchOrderConfirmationEmail(order, {
+        baseUrl: process.env['APP_URL'],
+      });
       if (outcome.status === 'sent') {
         await updateOrderEmailStatus(order.id, 'sent');
         order.emailStatus = 'sent';
