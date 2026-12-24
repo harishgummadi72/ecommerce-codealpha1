@@ -30,6 +30,7 @@ firebase-debug.log*
 # Local tooling, artifacts & editor state
 .playwright-cli/
 .aistudio/
+public/assets/aistudio/
 .vscode/
 .idea/
 tmp/

@@ -743,7 +743,12 @@ async function startServer() {
   });
 }
 
-startServer().catch((error) => {
-  console.error('Failed to start Forma server:', error);
-  process.exit(1);
-});
+export { app };
+export default app;
+
+if (!process.env['VERCEL']) {
+  startServer().catch((error) => {
+    console.error('Failed to start Forma server:', error);
+    process.exit(1);
+  });
+}
