@@ -1,0 +1,72 @@
+@import "tailwindcss";
+
+@theme {
+  --color-cream: #FBF6EE;
+  --color-cream-card: #FDF9F3;
+  --color-cream-deep: #F2E8DB;
+  --color-burgundy: #4A0E1B;
+  --color-burgundy-soft: #5E1424;
+  --color-crimson: #6E1426;
+  --color-crimson-bright: #7D192D;
+  --color-ink: #2B0A11;
+  --color-ink-muted: #6E4A50;
+  --color-hairline: #E3D4C6;
+  --color-cream-muted: #E5D2C7;
+
+  --font-serif: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    background-color: var(--color-burgundy);
+    color: var(--color-cream);
+  }
+
+  h1, h2, h3, h4, .font-serif {
+    font-family: var(--font-serif);
+  }
+
+  :focus-visible {
+    outline: 2px solid #F3D8BE;
+    outline-offset: 2px;
+  }
+}
+
+@keyframes forma-marquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-forma-marquee {
+  display: flex;
+  width: max-content;
+  animation: forma-marquee 42s linear infinite;
+}
+
+.animate-forma-marquee:hover,
+.animate-forma-marquee:focus-within {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .animate-forma-marquee {
+    animation: none;
+    flex-wrap: wrap;
+    width: auto;
+  }
+}

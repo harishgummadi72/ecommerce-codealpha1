@@ -1,0 +1,6 @@
+{
+  "name": "Forma",
+  "description": "Online store for sculptural audio equipment and handcrafted desk accessories in walnut, forest leather, and brushed copper.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
