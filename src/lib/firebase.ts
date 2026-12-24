@@ -74,6 +74,11 @@ export async function signInWithEmail(
     error?: string;
   };
   if (!response.ok || !payload.token || !payload.user) {
+    if (response.status === 404 || response.status === 405) {
+      throw new AuthApiError(
+        'Email sign-in API is not deployed on this host yet. Please use Continue with Google or deploy the backend server.'
+      );
+    }
     throw new AuthApiError(
       payload.error || 'The email or password does not match an existing account.'
     );
@@ -112,6 +117,11 @@ export async function registerWithEmail(
     error?: string;
   };
   if (!response.ok || !payload.token || !payload.user) {
+    if (response.status === 404 || response.status === 405) {
+      throw new AuthApiError(
+        'Account registration API is not deployed on this host yet. Please use Continue with Google or deploy the backend server.'
+      );
+    }
     throw new AuthApiError(
       payload.error || 'Unable to create your account right now.'
     );

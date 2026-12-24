@@ -50,5 +50,17 @@ test('mapFirebaseAuthError translates Firebase error codes into clear user messa
     mapFirebaseAuthError({ code: 'auth/user-disabled' }),
     /disabled/i
   );
+  assert.match(
+    mapFirebaseAuthError({ code: 'auth/unauthorized-domain' }),
+    /Authorized domains/i
+  );
+  assert.match(
+    mapFirebaseAuthError({ code: 'auth/popup-blocked' }),
+    /popup was blocked/i
+  );
+  assert.match(
+    mapFirebaseAuthError({ code: 'auth/some-other-code' }),
+    /auth\/some-other-code/i
+  );
   assert.match(mapFirebaseAuthError(new Error('boom')), /try again/i);
 });

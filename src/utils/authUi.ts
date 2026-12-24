@@ -153,9 +153,24 @@ export function mapFirebaseAuthError(error: unknown): string {
       return 'Too many attempts. Please wait a moment and try again.';
     case 'auth/popup-closed-by-user':
       return 'Google sign-in popup was closed before finishing.';
+    case 'auth/popup-blocked':
+      return 'Google sign-in popup was blocked by your browser. Please allow popups for this site and try again.';
+    case 'auth/cancelled-popup-request':
+      return 'Another sign-in window is already open. Please close it and try again.';
+    case 'auth/unauthorized-domain': {
+      const host =
+        typeof window !== 'undefined' && window.location?.hostname
+          ? ` ("${window.location.hostname}")`
+          : '';
+      return `This domain${host} is not authorized for Google Sign-In yet. Add it in Firebase Console → Authentication → Settings → Authorized domains.`;
+    }
+    case 'auth/configuration-not-found':
+      return 'Google Sign-In is not configured yet in Firebase Authentication. Please enable it in Firebase Console.';
     case 'auth/network-request-failed':
       return 'Network issue while signing in. Please check your connection.';
     default:
-      return 'Could not complete sign-in right now. Please try again.';
+      return code
+        ? `Could not complete sign-in (${code}). Please try again.`
+        : 'Could not complete sign-in right now. Please try again.';
   }
 }
