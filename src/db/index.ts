@@ -6,10 +6,58 @@ declare global {
   var _postgresPool: Pool | undefined;
 }
 
-export const createPool = () => {
+export class DatabaseConfigError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'DatabaseConfigError';
+  }
+}
+
+const KNOWN_URL_VARS = [
+  'DATABASE_URL',
+  'POSTGRES_URL',
+  'DATABASE_URL_UNPOOLED',
+  'POSTGRES_URL_NON_POOLING',
+  'POSTGRES_PRISMA_URL',
+  'STORAGE_DATABASE_URL',
+  'STORAGE_POSTGRES_URL',
+];
+
+export function resolvePostgresConnectionUrl(
+  env: Record<string, string | undefined> = process.env
+): string | undefined {
+  for (const key of KNOWN_URL_VARS) {
+    const value = env[key]?.trim();
+    if (value && /^postgres(ql)?:\/\//i.test(value)) {
+      return value;
+    }
+  }
+
+  for (const [key, raw] of Object.entries(env)) {
+    if (!/(?:^|_)(?:DATABASE_URL|POSTGRES_URL)$/i.test(key)) continue;
+    const value = raw?.trim();
+    if (value && /^postgres(ql)?:\/\//i.test(value)) {
+      return value;
+    }
+  }
+
+  return undefined;
+}
+
+export function hasDatabaseConfig(
+  env: Record<string, string | undefined> = process.env
+): boolean {
+  if (resolvePostgresConnectionUrl(env)) return true;
+  return Boolean(
+    env['SQL_HOST']?.trim() &&
+      env['SQL_USER']?.trim() &&
+      env['SQL_DB_NAME']?.trim()
+  );
+}
+
+export function createPool(): Pool {
   if (!global._postgresPool) {
-    const connectionString =
-      process.env['DATABASE_URL']?.trim() || process.env['POSTGRES_URL']?.trim();
+    const connectionString = resolvePostgresConnectionUrl();
     const sqlHost = process.env['SQL_HOST']?.trim();
     const isLocalOrSocket =
       !sqlHost ||
@@ -41,7 +89,7 @@ export const createPool = () => {
     });
   }
   return global._postgresPool;
-};
+}
 
-const pool = createPool();
+export const pool = createPool();
 export const db = drizzle(pool, { schema });

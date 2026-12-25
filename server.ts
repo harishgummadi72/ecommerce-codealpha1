@@ -35,6 +35,8 @@ import {
   updateOrderEmailStatus,
   updateUserPreferencesByUid,
 } from './src/db/queries.ts';
+import { ensureDatabaseReady } from './src/db/bootstrap.ts';
+import { DatabaseConfigError } from './src/db/index.ts';
 import { dispatchOrderConfirmationEmail } from './src/lib/email.ts';
 import {
   hashPassword,
@@ -100,6 +102,27 @@ app.use('/api', originGuard);
 
 app.get('/api/health', (_req: Request, res: Response) => {
   res.json({ status: 'ok' });
+});
+
+// Automatically initialize tables and seed products on a fresh database (runs once per instance).
+app.use('/api', async (req: Request, res: Response, next) => {
+  if (req.path === '/health' || req.path === '/auth/forgot-password') {
+    next();
+    return;
+  }
+  try {
+    await ensureDatabaseReady();
+    next();
+  } catch (error: unknown) {
+    console.error('Database bootstrap failed:', error);
+    if (error instanceof DatabaseConfigError) {
+      res.status(503).json({ error: error.message });
+      return;
+    }
+    res.status(503).json({
+      error: 'Database is temporarily unavailable or still starting up. Please try again in a few seconds.',
+    });
+  }
 });
 
 app.get('/api/products', async (req: Request, res: Response) => {
